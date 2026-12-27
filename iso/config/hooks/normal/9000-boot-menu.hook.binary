@@ -1,0 +1,13 @@
+#!/bin/sh
+# Fill in the kernel and Yeon versions in the boot menu.
+set -e
+[ -d live ] || cd binary
+version=$(basename live/vmlinuz-*-amd64 | sed 's/^vmlinuz-//')
+[ -f "live/vmlinuz-$version" ] && [ -f "live/initrd.img-$version" ]
+sed -i "s/@KERNEL@/$version/g" boot/grub/grub.cfg
+
+name=$(PYTHONUTF8=1 PYTHONPATH=../config/includes.chroot/usr/lib/yeon \
+    python3 -B -c "import yeonlib; print(yeonlib.FULL_NAME)")
+[ -n "$name" ]
+sed -i "s/@YEON_VERSION@/$name/" boot/grub/yeon/theme.txt
+grep -qF "$name" boot/grub/yeon/theme.txt

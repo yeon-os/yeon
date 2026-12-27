@@ -1,0 +1,39 @@
+#!/bin/sh
+# live-build settings for Yeon OS. "lb config" runs this file.
+set -e
+
+# The kernel parameters are in config/bootloaders/grub-pc/grub.cfg.
+
+# Packages are fetched over http while building, because the minimal chroot has
+# no certificates yet. apt checks the signatures either way. The finished
+# system uses https (the "binary" mirrors).
+lb config noauto \
+    --mode debian \
+    --distribution trixie \
+    --architectures amd64 \
+    --archive-areas "main non-free-firmware" \
+    --security true \
+    --updates true \
+    --backports false \
+    --mirror-bootstrap http://deb.debian.org/debian/ \
+    --mirror-chroot-security http://security.debian.org/debian-security/ \
+    --mirror-binary https://deb.debian.org/debian/ \
+    --mirror-binary-security https://security.debian.org/debian-security/ \
+    --debootstrap-options "--variant=minbase" \
+    --apt-recommends false \
+    --apt-indices false \
+    --apt-source-archives false \
+    --firmware-chroot false \
+    --firmware-binary false \
+    --debian-installer none \
+    --memtest none \
+    --linux-flavours amd64 \
+    --binary-images iso-hybrid \
+    --bootloaders "grub-pc,grub-efi" \
+    --chroot-squashfs-compression-type zstd \
+    --chroot-squashfs-compression-level 19 \
+    --image-name yeon \
+    --iso-application "Yeon OS" \
+    --iso-publisher "Yeon OS" \
+    --iso-volume "YEON" \
+    "$@"

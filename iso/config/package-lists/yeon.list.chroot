@@ -1,0 +1,34 @@
+# Programs that were asked for
+curl
+fastfetch
+git
+htop
+openssh-client
+python3
+
+# Sound
+alsa-utils
+espeak-ng
+
+# nmtui and nmcli without sudo, and Wi-Fi when there is an adapter
+libpam-systemd
+polkitd
+wpasupplicant
+
+# Wi-Fi firmware: Intel, Realtek, Atheros, Broadcom and MediaTek. Not free
+# software. The licenses must stay in the ISO (checked in 6000-yeon.hook.chroot).
+firmware-iwlwifi
+firmware-realtek
+firmware-atheros
+firmware-brcm80211
+firmware-mediatek
+
+# Persistence: mkfs.ext4 and fdisk
+e2fsprogs
+fdisk
+
+# Right time also after a long sleep, Tab completion, and an
+# update-initramfs that knows it runs on a live system
+bash-completion
+live-tools
+systemd-timesyncd

@@ -1,0 +1,5 @@
+#!/bin/sh
+# Something to look at while the system starts. Must never stop the boot.
+[ "$1" != prereqs ] || exit 0
+printf '\033[2J\033[HWaking up Yeon...\n' > /dev/console 2>/dev/null || true
+exit 0

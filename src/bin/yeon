@@ -1,0 +1,14 @@
+#!/usr/bin/python3
+"""Launcher. Finds yeonlib in /usr/lib/yeon, or next to this file in the repo."""
+import os
+import sys
+
+here = os.path.dirname(os.path.realpath(__file__))
+for path in ("/usr/lib/yeon", os.path.dirname(here)):
+    if os.path.isdir(os.path.join(path, "yeonlib")):
+        sys.path.insert(0, path)
+        break
+
+from yeonlib.cli import main  # noqa: E402
+
+sys.exit(main())

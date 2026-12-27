@@ -1,0 +1,31 @@
+# Live system
+live-boot
+live-config
+live-config-systemd
+systemd-sysv
+user-setup
+sudo
+
+# Basics that the minimal Debian leaves out
+dbus
+kmod
+less
+procps
+udev
+
+# Language, keyboard and time
+console-setup
+kbd
+keyboard-configuration
+locales
+tzdata
+
+# Network and apt
+ca-certificates
+iproute2
+iputils-ping
+# lets normal users run ping
+linux-sysctl-defaults
+network-manager
+
+nano

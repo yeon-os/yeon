@@ -1,0 +1,12 @@
+#!/bin/sh
+# Set the language and time zone now, so that live-config does not have to
+# generate them at every start (see nocomponents in auto/config).
+set -e
+echo "en_US.UTF-8 UTF-8" > /etc/locale.gen
+locale-gen
+update-locale LANG=en_US.UTF-8
+ln -sf /usr/share/zoneinfo/Europe/Helsinki /etc/localtime
+echo "Europe/Helsinki" > /etc/timezone
+
+# The library cache in the image is already right.
+ln -sf /dev/null /etc/systemd/system/ldconfig.service

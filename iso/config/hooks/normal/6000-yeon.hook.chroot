@@ -1,0 +1,56 @@
+#!/bin/sh
+# Name, prompt and the yeon command.
+set -e
+
+# The version is written only in yeonlib/__init__.py.
+yeonlib() { PYTHONUTF8=1 PYTHONPATH=/usr/lib/yeon python3 -B -c "import yeonlib; print(yeonlib.$1)"; }
+VERSION=$(yeonlib __version__)
+CODENAME=$(yeonlib __codename__)
+FULL_NAME=$(yeonlib FULL_NAME)
+[ -n "$VERSION" ] && [ -n "$CODENAME" ] && [ -n "$FULL_NAME" ]
+
+# Diverted, so that updates of base-files do not bring the Debian name back.
+dpkg-divert --local --rename --divert /usr/lib/os-release.debian --add /usr/lib/os-release
+cat > /usr/lib/os-release <<END
+PRETTY_NAME="$FULL_NAME, Debian 13 trixie"
+NAME="Yeon OS"
+VERSION_ID="$VERSION"
+VERSION="$VERSION ($CODENAME)"
+ID=yeon
+ID_LIKE=debian
+VERSION_CODENAME=trixie
+DEBIAN_CODENAME=trixie
+END
+chmod 644 /usr/lib/os-release
+# live-build leaves a copy of the Debian file here.
+ln -sf ../usr/lib/os-release /etc/os-release
+printf '%s \\n \\l\n\n' "$FULL_NAME" > /etc/issue
+echo "$FULL_NAME" > /etc/issue.net
+
+# The firmware may only be shared together with its licenses.
+for name in iwlwifi realtek atheros brcm80211 mediatek; do
+    [ -s "/usr/share/doc/firmware-$name/copyright" ] || {
+        echo "The license of firmware-$name is missing." >&2; exit 1; }
+done
+
+# There is no dialog program, so do not let every installation complain about it.
+echo 'debconf debconf/frontend select Readline' | debconf-set-selections
+
+# The Yeon login screen replaces the Debian texts.
+touch /etc/skel/.hushlogin
+
+PROMPT='
+# Yeon prompt: name in cyan, folder in magenta
+PS1="\\[\\e[1;36m\\]\\u@\\h\\[\\e[0m\\] \\[\\e[1;35m\\]\\w\\[\\e[0m\\] \\$ "'
+printf '%s\n' "$PROMPT" >> /etc/skel/.bashrc
+printf '%s\n' "$PROMPT" | sed '2s/cyan/red/; s/1;36m/1;31m/' >> /root/.bashrc
+
+chmod 755 /usr/bin/yeon /usr/bin/ty /etc/initramfs-tools/scripts/init-top/yeon
+chmod 644 /etc/profile.d/yeon.sh
+python3 -m compileall -q /usr/lib/yeon
+
+# live-boot reads this list even when there is no persistence disk, and then
+# prints an error at boot. Start with an empty list instead of no list.
+OVERLAY=/usr/lib/live/boot/9990-overlay.sh
+sed -i '0,/^\t\trm -f ${custom_mounts}$/s//\t\t: > ${custom_mounts}/' "$OVERLAY"
+grep -q '^		: > ${custom_mounts}$' "$OVERLAY"

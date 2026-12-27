@@ -1,0 +1,8 @@
+# Personal source file, kept local
+*.pdf
+
+# Build output
+*.iso
+*.vdi
+__pycache__/
+out/

@@ -1,0 +1,55 @@
+desktop-image: "background.png"
+desktop-color: "#000000"
+title-text: ""
+terminal-font: "Unifont Regular 16"
+terminal-left: "0"
+terminal-top: "0"
+terminal-width: "100%"
+terminal-height: "100%"
+terminal-border: "0"
+
++ label {
+	left = 0
+	top = 53%
+	width = 100%
+	align = "center"
+	color = "#9a9ab0"
+	font = "Unifont Regular 16"
+	text = "@YEON_VERSION@"
+}
+
++ boot_menu {
+	left = 25%
+	top = 58%
+	width = 50%
+	height = 110
+	item_font = "Unifont Regular 16"
+	item_color = "#9a9ab0"
+	selected_item_color = "#ffffff"
+	selected_item_pixmap_style = "select_*.png"
+	item_height = 32
+	item_padding = 12
+	item_spacing = 6
+	scrollbar = false
+}
+
++ label {
+	id = "__timeout__"
+	left = 0
+	top = 85%
+	width = 100%
+	align = "center"
+	color = "#9a9ab0"
+	font = "Unifont Regular 16"
+	text = "Starting in %d seconds"
+}
+
++ label {
+	left = 0
+	top = 91%
+	width = 100%
+	align = "center"
+	color = "#9a9ab0"
+	font = "Unifont Regular 16"
+	text = "Pressed something by accident? Press Esc to go back."
+}
