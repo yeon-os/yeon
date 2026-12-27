@@ -14,7 +14,7 @@ class Commands(unittest.TestCase):
     def test_help_lists_every_command(self):
         code, text = yeon(FakeSystem(), "help")
         self.assertEqual(code, 0)
-        for word in "update install remove search fix cheat radio voice btw bacon version".split():
+        for word in "update install remove search fix cheat keyboard radio voice btw bacon version".split():
             self.assertIn("yeon " + word, text)
 
     def test_btw(self):
@@ -130,7 +130,7 @@ class Cheat(unittest.TestCase):
 
 class Look(unittest.TestCase):
     def test_fits_a_text_console(self):
-        for args in (["help"], ["cheat"], ["btw"], ["bacon"]):
+        for args in (["help"], ["cheat"], ["btw"], ["bacon"], ["keyboard"]):
             for line in yeon(FakeSystem(), *args)[1].splitlines():
                 self.assertLessEqual(len(line), 80, line)
                 self.assertTrue(line.isascii(), line)

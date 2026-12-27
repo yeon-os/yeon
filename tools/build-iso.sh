@@ -1,8 +1,14 @@
 #!/bin/sh
-# Build the ISO in the YeonBuild Debian (WSL) and copy it to out/yeon.iso.
-# Run in Git Bash. Stops if C: could drop below 40 GB of free space.
+# Build the ISO in the YeonBuild Debian (WSL) and copy it to
+# out/yeon-VERSION-amd64.iso. Run in Git Bash. Stops if C: could drop below 40 GB
+# of free space, and never replaces an ISO that is already there.
 set -e
 cd "$(dirname "$0")/.."
+
+VERSION=$(sed -n 's/^__version__ = "\(.*\)"$/\1/p' src/yeonlib/__init__.py)
+[ -n "$VERSION" ]
+ISO=out/yeon-$VERSION-amd64.iso
+[ ! -e "$ISO" ] || { echo "$ISO exists already. Move or rename it first." >&2; exit 1; }
 
 NEED_GB=55      # 40 GB must stay free, the build may take up to about 15 GB
 free=$(df -BG --output=avail . | tail -1 | tr -dc 0-9)
@@ -29,9 +35,9 @@ tar c iso src | wsl.exe -d YeonBuild -u root -- bash -c '
   ls -l yeon-amd64.hybrid.iso >&2'
 mkdir -p out
 # Inside quotes, because Git Bash would turn a bare /srv into a Windows path.
-wsl.exe -d YeonBuild -u root -- bash -c 'cat /srv/yeon/build/yeon-amd64.hybrid.iso' > out/yeon.iso.part
-mv out/yeon.iso.part out/yeon.iso
-here=$(sha256sum out/yeon.iso | cut -c1-64)
+wsl.exe -d YeonBuild -u root -- bash -c 'cat /srv/yeon/build/yeon-amd64.hybrid.iso' > "$ISO.part"
+here=$(sha256sum "$ISO.part" | cut -c1-64)
 there=$(wsl.exe -d YeonBuild -u root -- bash -c 'sha256sum /srv/yeon/build/yeon-amd64.hybrid.iso' | cut -c1-64)
 [ "$here" = "$there" ] || { echo "The copy is damaged." >&2; exit 1; }
-echo "Done: out/yeon.iso, $(du -m out/yeon.iso | cut -f1) MB, sha256 $here"
+mv "$ISO.part" "$ISO"
+echo "Done: $ISO, $(du -m "$ISO" | cut -f1) MB, sha256 $here"

@@ -19,6 +19,7 @@ It starts from an ISO file, needs no installation and has no desktop.
   services, keeps a log and can undo many of the repairs
 - `yeon ok`: a quick check of the computer
 - `yeon cheat`: a cheat sheet of useful commands
+- `yeon keyboard us`: changes the keyboard layout, `yeon keyboard` shows a list
 - `yeon voice off`: stops Yeon from talking at login, `yeon voice on` brings it back
 - `yeon bacon`: shows Bacon, the otter with a crown
 - `yeon version`: shows the version and its name
@@ -30,7 +31,53 @@ not been tried with a real adapter. The firmware is not free software.
 
 Releases are named after road signs in Finland.
 
-There is no ISO to download yet. Version 0.1 (Saari) is coming.
+## Download
+
+**[Yeon OS 0.1 (Saari)](https://github.com/yeon-os/yeon/releases/tag/v0.1)** is an
+early version for 64-bit PCs (Intel or AMD). Download `yeon-0.1-amd64.iso` and
+`SHA256SUMS` from that page.
+
+### Check the download in Windows
+
+Open PowerShell in the folder with both files and run:
+
+    (Get-FileHash yeon-0.1-amd64.iso).Hash.ToLower()
+    Get-Content SHA256SUMS
+
+The first line must be the same as the code before `yeon-0.1-amd64.iso` in the list.
+If it is not, delete the ISO and download it again.
+
+### Try it in VirtualBox
+
+1. Create a new virtual machine: type Linux, version Debian (64-bit). Do not use
+   the unattended installation.
+2. Give it 2048 MB of memory and **one processor**. With more, Yeon sometimes stops
+   while starting (see [Known issues](#known-issues)).
+3. It needs no hard disk. Put `yeon-0.1-amd64.iso` in its optical drive and start it.
+
+### Put it on a USB stick
+
+This has not been tried on a real computer yet.
+
+> **Warning:** this erases everything on the USB stick. Copy your files somewhere
+> else first, unplug other USB drives, and check twice that you chose the right one.
+
+1. Open [Rufus](https://rufus.ie), choose the USB stick and `yeon-0.1-amd64.iso`,
+   and press Start. If Rufus asks, choose **DD Image mode**.
+2. Restart the computer, open its boot menu (often F12, F11, F9 or Esc) and choose
+   the USB stick.
+
+Yeon runs from the stick and installs nothing on the computer.
+
+### First start
+
+Yeon logs in by itself, so you need no user name or password.
+
+The keyboard layout is Finnish. Type `yeon keyboard us` to change it to US English,
+or `yeon keyboard` to choose from a list.
+
+Without persistence, your files and installed programs are gone after a restart. See
+[persistence](PERSISTENCE.md) (in Finnish).
 
 ## Building
 
@@ -38,7 +85,7 @@ The ISO is built with live-build in a Debian 13 WSL distribution called
 `YeonBuild`, from Git Bash on Windows:
 
     sh tools/sync.sh        # copy the code to Debian and run the tests
-    sh tools/build-iso.sh   # build out/yeon.iso
+    sh tools/build-iso.sh   # build out/yeon-VERSION-amd64.iso
     sh tools/make-vm.sh     # create a VirtualBox test machine
 
 More documentation, in Finnish: [persistence](PERSISTENCE.md).
@@ -133,6 +180,9 @@ version (GPL-3.0-or-later). It comes with no warranty. See [LICENSE](LICENSE).
 
 The Debian packages in the ISO are not covered by this. Each has its own
 license, found in `/usr/share/doc/PACKAGE/copyright` in the running system.
+
+The source code of those packages is in `yeon-0.1-amd64-sources.tar`, on the same
+page as the ISO.
 
 The Wi-Fi firmware (`firmware-iwlwifi`, `firmware-realtek`, `firmware-atheros`,
 `firmware-brcm80211` and `firmware-mediatek`) is not free software. Its makers

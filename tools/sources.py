@@ -1,14 +1,13 @@
 """Collect the source code of every package in the ISO into one tar file.
 
-    python tools/sources.py --list     check that everything is available
-    python tools/sources.py            download it and make the tar file
+    python tools/sources.py out/yeon-0.1-amd64.iso --list   only check that all is there
+    python tools/sources.py out/yeon-0.1-amd64.iso          download it and make the files
 
-Reads the package list from out/yeon.iso, finds the exact same versions in the
-Debian archive and stops if even one is missing. Run it on the same day as the
+Makes NAME-sources.tar and NAME-packages.txt next to the ISO. Reads the package
+list from the ISO, finds the exact same versions in the Debian archive and stops
+if even one is missing. Run it on the same day as the
 build: Debian removes old versions. The tar file belongs next to the ISO in the
 release, because the GPL asks for the source in the same place.
-
-Another ISO: python tools/sources.py --iso out/other.iso
 """
 import argparse
 import concurrent.futures
@@ -169,8 +168,8 @@ def only_one(binary, name, fits, what):
     return versions[0]
 
 
-def needed(packages, grub, shim, binary):
-    """{(source, version): set of reasons} for everything in the ISO."""
+def with_boot_loader(packages, grub, shim, binary):
+    """The package list with the boot loader packages added."""
     packages = dict(packages)
     # The boot loader is copied into the ISO, so it is not on the package list.
     packages["grub-pc-bin"] = packages["grub-efi-amd64-unsigned"] = grub
@@ -181,7 +180,11 @@ def needed(packages, grub, shim, binary):
         binary, "shim-signed", lambda v: "+%s-" % shim in v, "signed shim " + shim)
     packages["shim-unsigned"] = only_one(
         binary, "shim-unsigned", lambda v: v.startswith(shim + "-"), "shim " + shim)
+    return packages
 
+
+def needed(packages, binary):
+    """{(source, version): set of reasons} for everything in the ISO."""
     lost = ["%s %s" % p for p in sorted(packages.items()) if p not in binary]
     if lost:
         raise Missing("not in the Debian archive any more:\n  " + "\n  ".join(lost))
@@ -245,9 +248,25 @@ def manifest(iso, digest, want, source):
     return "\n".join(lines) + "\n"
 
 
+def package_list(iso, digest, packages, everything, binary):
+    lines = ["Debian packages in Yeon OS.",
+             "ISO: %s, sha256 %s" % (os.path.basename(iso), digest), "",
+             "License of a package: /usr/share/doc/PACKAGE/copyright in the running system.",
+             "Packages from non-free-firmware are not free software.",
+             "Boot loader packages are not installed, but their files are in the ISO.", "",
+             "package\tversion\tarea\tsource package\tsource version\tnote"]
+    for name, version in sorted(everything.items()):
+        entry = binary[name, version]
+        section = entry.get("Section", "")
+        area = section.split("/")[0] if "/" in section else "main"
+        row = (name, version, area) + source_of(entry)
+        lines.append("\t".join(row + (() if name in packages else ("boot loader",))))
+    return "\n".join(lines) + "\n"
+
+
 def main():
     options = argparse.ArgumentParser(description=__doc__.splitlines()[0])
-    options.add_argument("--iso", default="out/yeon.iso")
+    options.add_argument("iso")
     options.add_argument("--list", action="store_true", help="only check, download nothing big")
     o = options.parse_args()
     out = os.path.dirname(os.path.abspath(o.iso))
@@ -260,7 +279,8 @@ def main():
     print("%d packages in the ISO, GRUB %s, shim %s" % (len(packages), grub, shim))
 
     binary, source = archive()
-    want = needed(packages, grub, shim, binary)
+    everything = with_boot_loader(packages, grub, shim, binary)
+    want = needed(everything, binary)
     lost = ["%s %s (%s)" % (n, v, ", ".join(sorted(why)))
             for (n, v), why in sorted(want.items()) if (n, v) not in source]
     if lost:
@@ -275,6 +295,9 @@ def main():
     if o.list:
         return
 
+    with open(target.replace("-sources.tar", "-packages.txt"), "w", encoding="utf-8",
+              newline="\n") as f:
+        f.write(package_list(o.iso, digest, packages, everything, binary))
     folder = os.path.join(out, "sources")
     have = sum(j[2] for j in jobs if os.path.exists(os.path.join(folder, j[0], j[1])))
     if shutil.disk_usage(out).free - (2 * total - have) < KEEP_FREE:

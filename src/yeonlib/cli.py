@@ -2,7 +2,7 @@
 import signal
 import sys
 
-from . import FULL_NAME, audio, bacon, cheat, packages, status, ui
+from . import FULL_NAME, audio, bacon, cheat, keyboard, packages, status, ui
 from .fix.engine import Engine
 from .system import System
 
@@ -19,6 +19,8 @@ HELP = [
     ("yeon ok", "Check wifi, disk, memory, battery and sound"),
     ("yeon cheat", "Show the command cheat sheet"),
     ("yeon cheat wifi", "Show one topic of the cheat sheet"),
+    ("yeon keyboard", "Show the keyboard layout and a list to choose from"),
+    ("yeon keyboard us", "Change the keyboard layout, here to US English"),
     ("yeon radio", "Say 'The radio its okay' and show the state of the sound"),
     ("yeon voice off", "Stop Yeon from talking at login (on = talk again)"),
     ("yeon btw", "Show the logo"),
@@ -91,6 +93,8 @@ def run(system, args):
         if choice in ([], ["on"], ["off"]):
             return audio.voice(system, *choice)
         return usage("yeon voice on, or yeon voice off")
+    if command == "keyboard":
+        return keyboard.keyboard(system, *rest) if len(rest) < 2 else usage("yeon keyboard NAME")
     if command == "cheat":
         return cheat.cheat(system, rest[0] if rest else None)
     if command == "fix":
@@ -121,6 +125,7 @@ MENU = [
     ("Undo the last fix", ["fix", "undo"], None, False),
     ("Show the fix log", ["fix", "log"], None, False),
     ("Cheat sheet", ["cheat"], "Topic, such as wifi (Enter = all):", True),
+    ("Change the keyboard layout", ["keyboard"], None, False),
     ("Radio: test the sound", ["radio"], None, False),
     ("I use Yeon btw", ["btw"], None, False),
     ("Help", ["help"], None, False),
